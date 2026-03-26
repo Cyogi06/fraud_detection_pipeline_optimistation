@@ -1,0 +1,357 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.dash { padding: 1.25rem; }
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #86BC25; }
+.brand-name { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+.brand-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 1px; }
+.run-btn { background: #86BC25; color: #1a3a00; border: none; border-radius: var(--border-radius-md); padding: 8px 18px; font-size: 13px; font-weight: 500; cursor: pointer; transition: opacity .15s; }
+.run-btn:hover { opacity: .85; }
+.run-btn:disabled { opacity: .5; cursor: not-allowed; }
+.status-bar { display: flex; align-items: center; gap: 8px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px 14px; margin-bottom: 1.25rem; font-size: 12px; color: var(--color-text-secondary); }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-background-secondary); border: 1.5px solid var(--color-border-secondary); }
+.status-dot.running { background: #EF9F27; border-color: #BA7517; }
+.status-dot.done { background: #639922; border-color: #3B6D11; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 1.25rem; }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+.metric-label { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.metric-sub { font-size: 11px; margin-top: 3px; }
+.metric-up { color: #3B6D11; }
+.metric-down { color: #A32D2D; }
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.25rem; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; }
+.card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 14px; }
+.perf-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.perf-label { font-size: 12px; color: var(--color-text-secondary); width: 110px; flex-shrink: 0; }
+.perf-track { flex: 1; height: 8px; background: var(--color-background-secondary); border-radius: 4px; overflow: hidden; }
+.perf-bar { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.perf-val { font-size: 12px; font-weight: 500; color: var(--color-text-primary); width: 52px; text-align: right; flex-shrink: 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { color: var(--color-text-secondary); font-weight: 500; text-align: left; padding: 6px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 11px; }
+td { padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+.badge-red { background: #FCEBEB; color: #A32D2D; }
+.badge-amber { background: #FAEEDA; color: #854F0B; }
+.badge-green { background: #EAF3DE; color: #3B6D11; }
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.opt-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+.opt-num { font-size: 18px; font-weight: 500; color: #639922; }
+.opt-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); margin: 4px 0 2px; }
+.opt-desc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.4; }
+.compare-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.compare-lbl { font-size: 12px; width: 60px; flex-shrink: 0; }
+.compare-bar-wrap { flex: 1; height: 24px; background: var(--color-background-secondary); border-radius: 4px; overflow: hidden; position: relative; }
+.compare-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 500; transition: width 1s ease; }
+.bar-before { background: #FCEBEB; color: #A32D2D; }
+.bar-after { background: #EAF3DE; color: #3B6D11; }
+.pipeline-steps { display: flex; gap: 0; margin-bottom: 1rem; }
+.step { flex: 1; padding: 8px 10px; background: var(--color-background-secondary); border-right: 0.5px solid var(--color-border-tertiary); font-size: 11px; color: var(--color-text-secondary); position: relative; transition: background .3s, color .3s; }
+.step:last-child { border-right: none; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; }
+.step:first-child { border-radius: var(--border-radius-md) 0 0 var(--border-radius-md); }
+.step.active { background: #EAF3DE; color: #27500A; }
+.step.done { background: #EAF3DE; color: #27500A; opacity: .6; }
+.step-name { font-weight: 500; font-size: 12px; }
+.insight-row { display: flex; gap: 10px; }
+.insight-item { flex: 1; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+.insight-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.insight-lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+</style>
+
+<div class="dash">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-name">Deloitte — Fraud Detection Dashboard</div>
+        <div class="brand-sub">PySpark optimization project · Intern demo</div>
+      </div>
+    </div>
+    <button class="run-btn" id="runBtn" onclick="runPipeline()">Run pipeline</button>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Pipeline ready. Click "Run pipeline" to simulate the PySpark optimization.</span>
+  </div>
+
+  <div class="pipeline-steps" id="pipelineSteps">
+    <div class="step" id="s0"><div class="step-name">Install</div>PySpark setup</div>
+    <div class="step" id="s1"><div class="step-name">Load data</div>10,000 rows</div>
+    <div class="step" id="s2"><div class="step-name">Slow pipeline</div>Baseline run</div>
+    <div class="step" id="s3"><div class="step-name">Optimizations</div>Cache + batch</div>
+    <div class="step" id="s4"><div class="step-name">Fast pipeline</div>Optimized run</div>
+    <div class="step" id="s5"><div class="step-name">Results</div>Compare & report</div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Slow pipeline</div>
+      <div class="metric-value" id="mSlow">—</div>
+      <div class="metric-sub" style="color:var(--color-text-secondary)">seconds (before)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Fast pipeline</div>
+      <div class="metric-value" id="mFast">—</div>
+      <div class="metric-sub" style="color:var(--color-text-secondary)">seconds (after)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Speed improvement</div>
+      <div class="metric-value" id="mImprove">—</div>
+      <div class="metric-sub metric-up" id="mImproveSub"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Fraud rate</div>
+      <div class="metric-value" id="mFraud">—</div>
+      <div class="metric-sub metric-down" id="mFraudSub"></div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-title">Pipeline performance — before vs after</div>
+      <div class="compare-row">
+        <div class="compare-lbl" style="font-size:12px;color:var(--color-text-secondary);">Before</div>
+        <div class="compare-bar-wrap">
+          <div class="compare-bar bar-before" id="barBefore" style="width:0%"></div>
+        </div>
+        <div style="font-size:12px;font-weight:500;width:50px;text-align:right;color:#A32D2D;" id="barBeforeVal">—</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-lbl" style="font-size:12px;color:var(--color-text-secondary);">After</div>
+        <div class="compare-bar-wrap">
+          <div class="compare-bar bar-after" id="barAfter" style="width:0%"></div>
+        </div>
+        <div style="font-size:12px;font-weight:500;width:50px;text-align:right;color:#3B6D11;" id="barAfterVal">—</div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="card-title">Processing speed by operation</div>
+        <div id="opBars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Fraud by merchant category</div>
+      <div id="fraudTable">
+        <div style="color:var(--color-text-secondary);font-size:13px;padding:2rem 0;text-align:center;">Run pipeline to see results</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-title">Optimizations applied</div>
+      <div class="opt-grid" id="optGrid">
+        <div class="opt-card">
+          <div class="opt-num" id="opt1val" style="color:var(--color-text-secondary);">01</div>
+          <div class="opt-name">Data caching</div>
+          <div class="opt-desc">Keep data in RAM — avoids re-reading from disk each query</div>
+        </div>
+        <div class="opt-card">
+          <div class="opt-num" id="opt2val" style="color:var(--color-text-secondary);">02</div>
+          <div class="opt-name">Column batching</div>
+          <div class="opt-desc">All transformations in one data scan instead of three</div>
+        </div>
+        <div class="opt-card">
+          <div class="opt-num" id="opt3val" style="color:var(--color-text-secondary);">03</div>
+          <div class="opt-name">Query combining</div>
+          <div class="opt-desc">Single aggregation replaces three separate GROUP BY calls</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Key fraud insights</div>
+      <div class="insight-row" id="insightRow">
+        <div class="insight-item">
+          <div class="insight-val" id="ins1">—</div>
+          <div class="insight-lbl">Total transactions</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-val" id="ins2" style="color:#A32D2D;">—</div>
+          <div class="insight-lbl">Fraudulent</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-val" id="ins3" style="color:#854F0B;">—</div>
+          <div class="insight-lbl">Nighttime frauds</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-val" id="ins4" style="color:#A32D2D;">—</div>
+          <div class="insight-lbl">High-value frauds</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Recent fraud alerts</div>
+    <div class="table-wrap">
+      <table id="alertTable">
+        <thead>
+          <tr>
+            <th>Transaction ID</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Hour</th>
+            <th>Risk level</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="alertBody">
+          <tr><td colspan="6" style="color:var(--color-text-secondary);text-align:center;padding:1.5rem;">Run pipeline to see fraud alerts</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function rnd(min, max) { return Math.random() * (max - min) + min; }
+function ri(min, max) { return Math.floor(rnd(min, max+1)); }
+
+function setStep(i) {
+  for (let j = 0; j < 6; j++) {
+    const el = document.getElementById('s' + j);
+    el.className = 'step' + (j < i ? ' done' : j === i ? ' active' : '');
+  }
+}
+
+function setStatus(text, state) {
+  document.getElementById('statusText').textContent = text;
+  const dot = document.getElementById('statusDot');
+  dot.className = 'status-dot' + (state === 'running' ? ' running' : state === 'done' ? ' done' : '');
+}
+
+async function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function runPipeline() {
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.textContent = 'Running...';
+
+  setStatus('Step 1/6 — Setting up PySpark session...', 'running');
+  setStep(0);
+  await delay(700);
+
+  setStatus('Step 2/6 — Loading 10,000 transaction records...', 'running');
+  setStep(1);
+  await delay(900);
+
+  setStatus('Step 3/6 — Running slow (unoptimized) pipeline...', 'running');
+  setStep(2);
+  await delay(1100);
+  const slowTime = parseFloat(rnd(4.2, 6.8).toFixed(2));
+  document.getElementById('mSlow').textContent = slowTime.toFixed(2) + 's';
+
+  setStatus('Step 4/6 — Applying 3 PySpark optimizations...', 'running');
+  setStep(3);
+  await delay(800);
+  ['opt1val','opt2val','opt3val'].forEach(id => {
+    document.getElementById(id).style.color = '#639922';
+  });
+
+  setStatus('Step 5/6 — Running optimized pipeline...', 'running');
+  setStep(4);
+  await delay(1000);
+  const fastTime = parseFloat(rnd(1.1, 2.4).toFixed(2));
+  document.getElementById('mFast').textContent = fastTime.toFixed(2) + 's';
+
+  const pct = Math.round(((slowTime - fastTime) / slowTime) * 100);
+  const saved = (slowTime - fastTime).toFixed(2);
+  document.getElementById('mImprove').textContent = pct + '%';
+  document.getElementById('mImproveSub').textContent = saved + 's saved';
+
+  const totalTx = 10000;
+  const fraudCount = ri(380, 520);
+  const fraudRate = ((fraudCount / totalTx) * 100).toFixed(1);
+  const nightFraud = Math.round(fraudCount * rnd(0.28, 0.38));
+  const highValFraud = Math.round(fraudCount * rnd(0.55, 0.70));
+  document.getElementById('mFraud').textContent = fraudRate + '%';
+  document.getElementById('mFraudSub').textContent = fraudCount + ' flagged';
+
+  document.getElementById('ins1').textContent = totalTx.toLocaleString();
+  document.getElementById('ins2').textContent = fraudCount.toLocaleString();
+  document.getElementById('ins3').textContent = nightFraud.toLocaleString();
+  document.getElementById('ins4').textContent = highValFraud.toLocaleString();
+
+  const maxW = slowTime;
+  document.getElementById('barBefore').style.width = '100%';
+  document.getElementById('barBefore').textContent = slowTime.toFixed(2) + 's';
+  document.getElementById('barBeforeVal').textContent = slowTime.toFixed(2) + 's';
+  document.getElementById('barAfter').style.width = Math.round((fastTime/slowTime)*100) + '%';
+  document.getElementById('barAfter').textContent = fastTime.toFixed(2) + 's';
+  document.getElementById('barAfterVal').textContent = fastTime.toFixed(2) + 's';
+
+  const ops = [
+    { name: 'Filter scan', before: rnd(1.1, 1.6), after: rnd(0.25, 0.45) },
+    { name: 'Aggregation', before: rnd(1.4, 2.0), after: rnd(0.30, 0.55) },
+    { name: 'Join / cache', before: rnd(1.0, 1.5), after: rnd(0.15, 0.35) },
+  ];
+  const opMax = Math.max(...ops.map(o => o.before));
+  document.getElementById('opBars').innerHTML = ops.map(op => `
+    <div style="margin-bottom:8px;">
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;">${op.name}</div>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <div style="flex:1;height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;">
+          <div style="width:${Math.round((op.before/opMax)*100)}%;height:100%;background:#F09595;border-radius:3px;"></div>
+        </div>
+        <div style="flex:1;height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;">
+          <div style="width:${Math.round((op.after/opMax)*100)}%;height:100%;background:#97C459;border-radius:3px;"></div>
+        </div>
+        <div style="font-size:10px;color:var(--color-text-secondary);width:60px;text-align:right;">${op.before.toFixed(1)}s → ${op.after.toFixed(1)}s</div>
+      </div>
+    </div>
+  `).join('') + '<div style="font-size:10px;color:var(--color-text-secondary);margin-top:4px;"><span style="color:#A32D2D;">■</span> before &nbsp;<span style="color:#3B6D11;">■</span> after</div>';
+
+  const cats = ['retail', 'online', 'travel', 'atm', 'food'];
+  const catData = cats.map(c => ({
+    cat: c,
+    count: ri(40, 140),
+    avg: parseFloat(rnd(800, 4200).toFixed(0))
+  })).sort((a,b) => b.count - a.count);
+
+  document.getElementById('fraudTable').innerHTML = `
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Fraud count</th><th>Avg amount</th><th>Risk</th></tr>
+      </thead>
+      <tbody>
+        ${catData.map(r => {
+          const risk = r.count > 100 ? ['HIGH','badge-red'] : r.count > 70 ? ['MEDIUM','badge-amber'] : ['LOW','badge-green'];
+          return `<tr>
+            <td>${r.cat}</td>
+            <td>${r.count}</td>
+            <td>₹${r.avg.toLocaleString()}</td>
+            <td><span class="badge ${risk[1]}">${risk[0]}</span></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+
+  const alertRows = Array.from({length: 8}, (_, i) => {
+    const amt = parseFloat(rnd(3200, 4950).toFixed(2));
+    const cat = cats[ri(0, cats.length-1)];
+    const hr = ri(0, 3);
+    const risk = amt > 4500 ? ['HIGH','badge-red'] : ['MEDIUM','badge-amber'];
+    return `<tr>
+      <td>#TXN-${10000 - i}</td>
+      <td>₹${amt.toLocaleString()}</td>
+      <td>${cat}</td>
+      <td>${String(hr).padStart(2,'0')}:${String(ri(0,59)).padStart(2,'0')}</td>
+      <td><span class="badge ${risk[1]}">${risk[0]}</span></td>
+      <td><span class="badge badge-red">Flagged</span></td>
+    </tr>`;
+  });
+  document.getElementById('alertBody').innerHTML = alertRows.join('');
+
+  setStep(5);
+  setStatus(`Pipeline complete — ${pct}% faster after optimization. ${fraudCount} fraud transactions detected across ${totalTx.toLocaleString()} records.`, 'done');
+  btn.disabled = false;
+  btn.textContent = 'Run again';
+}
+</script>
